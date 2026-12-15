@@ -1,4 +1,3 @@
-
 terraform {
   backend "s3" {
     bucket = "jalanhalus-tfstate-fajarmelfianooat-375876540495"
