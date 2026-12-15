@@ -19,3 +19,19 @@ locals {
 #
 # 4. resource "aws_s3_bucket_lifecycle_configuration" "photos" (jangan lupa memakai depends_on)
 #    Jalankan setelah resource versioning aktif, lalu tambahkan rule aktif untuk seluruh objek agar berpindah ke kelas Standard-IA setelah 30 hari dan kedaluwarsa setelah 365 hari
+
+resource "aws_s3_bucket_public_access_block" "main" {
+  bucket = local.photos_bucket_name
+
+  block_public_acls = true
+  block_public_policy = true
+  ignore_public_acls = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "photos" {
+  bucket = local.photos_bucket_name
+  versioning_configuration {
+    status = "Enabled"
+  }
+}

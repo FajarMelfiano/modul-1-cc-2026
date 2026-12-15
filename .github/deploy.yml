@@ -168,7 +168,7 @@ jobs:
           fi
           for attempt in 1 2 3 4 5; do
             echo "Percobaan smoke test ke-$attempt pada http://$ALB_DNS"
-            if curl -fsS "http://$ALB_DNS/" > /dev/null && curl -fsS "http://$ALB_DNS/api/healthz"; then
+            if curl -fsS "http://$ALB_DNS/" > /dev/null && curl -fsS "http://$ALB_DNS/api/health"; then
               echo ""
               echo "Smoke test berhasil."
               exit 0

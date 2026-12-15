@@ -27,9 +27,17 @@ resource "aws_ssm_parameter" "db_user" {
 }
 
 # TODO: Tambahkan resource "aws_ssm_parameter" "db_password" (Password kira-kira menggunakan tipe SecureString atau String?)
-
+resource "aws_ssm_parameter" "db_password" {
+  name = "/${var.project_prefix}/db_password"
+  type = "SecureString"
+  value = var.db_password
+}
 # TODO: Tambahkan resource "aws_ssm_parameter" "s3_bucket"
-
+resource "aws_ssm_parameter" "s3_bucket" {
+  name = "/${var.project_prefix}/s3-bucket"
+  type = "String"
+  value = local.photos_bucket_name
+}
 resource "aws_ssm_parameter" "aws_region" {
   name      = "/${var.project_prefix}/aws-region"
   type      = "String"

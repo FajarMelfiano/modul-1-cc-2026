@@ -32,6 +32,22 @@ resource "aws_security_group" "ecs" {
   # TODO: Tambahkan dua blok ingress agar ECS hanya menerima trafik TCP port 80 dan TCP port 3000
   # dari security_groups = [aws_security_group.alb.id] (tanpa 0.0.0.0/0).
 
+  ingress {
+    description = "inbound menerima trrafic dari port 80 pada alb"
+    from_port = 80
+    to_port = 80
+    protocol = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+
+  ingress {
+    description = "inbound menerima trrafic dari port 3000 pada alb"
+    from_port = 3000
+    to_port = 3000
+    protocol = "tcp"
+    security_groups =[ aws_security_group.alb.id]
+  }
+
   egress {
     description = "Outbound ke RDS, NAT Gateway, dan AWS API"
     from_port   = 0
@@ -52,8 +68,8 @@ resource "aws_security_group" "rds" {
 
   ingress {
     description     = "Database port dari ECS"
-    from_port       = 3306
-    to_port         = 3306
+    from_port       = 5432
+    to_port         = 5432
     protocol        = "tcp"
     security_groups = [aws_security_group.ecs.id]
   }

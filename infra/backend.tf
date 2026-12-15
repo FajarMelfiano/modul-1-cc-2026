@@ -2,8 +2,11 @@
 # Gunakan key = "jalanhalus/terraform.tfstate", region = "us-east-1", dan encrypt = true.
 # Nama bucket akan diteruskan saat terraform init melalui flag -backend-config="bucket=...".
 
-# terraform {
-#   backend "s3" {
-#     ...
-#   }
-# }
+terraform {
+  backend "s3" {
+    bucket = "jalanhalus-tfstate-fajarmelfianooat-375876540495"
+    region = "us-east-1"
+    encrypt = true
+    key = "jalanhalus/terraform.tfstate"
+  }
+}

@@ -75,13 +75,33 @@ resource "aws_ecs_task_definition" "backend" {
         }
       ]
       secrets = [
+        {
+          name = "DB_HOST"
+          valueFrom = aws_ssm_parameter.db_host.arn
+        },
+        {
+          name = "DB_PORT"
+          valueFrom = aws_ssm_parameter.db_port.arn
+        },
+        {
+          name = "DB_NAME"
+          valueFrom = aws_ssm_parameter.db_name.arn
+        },
+        {
+          name = "DB_USER"
+          valueFrom = aws_ssm_parameter.db_user.arn
+        },        
+        {
+          name = "DB_PASSWORD"
+          valueFrom = aws_ssm_parameter.db_password.arn
+        },        
         # TODO: Tambahkan injeksi DB_HOST dari aws_ssm_parameter.db_host.arn
         # TODO: Tambahkan injeksi DB_PORT dari aws_ssm_parameter.db_port.arn
         # TODO: Tambahkan injeksi DB_NAME dari aws_ssm_parameter.db_name.arn
         # TODO: Tambahkan injeksi DB_USER dari aws_ssm_parameter.db_user.arn
         # TODO: Tambahkan injeksi DB_PASSWORD dari aws_ssm_parameter.db_password.arn
         {
-          name      = "PHOTO_BUCKET"
+          name      = "S3_BUCKET_NAME"
           valueFrom = aws_ssm_parameter.s3_bucket.arn
         },
         {
@@ -109,7 +129,7 @@ resource "aws_ecs_service" "frontend" {
   name                              = "${var.project_prefix}-frontend-svc"
   cluster                           = aws_ecs_cluster.main.id
   task_definition                   = aws_ecs_task_definition.frontend.arn
-  desired_count                     = 1 # TODO: Ubah desired_count sesuai spesifikasi High Availability
+  desired_count                     = 2 # TODO: Ubah desired_count sesuai spesifikasi High Availability
   launch_type                       = "FARGATE"
   force_new_deployment              = true
   health_check_grace_period_seconds = 30
@@ -140,7 +160,7 @@ resource "aws_ecs_service" "backend" {
   name                              = "${var.project_prefix}-backend-svc"
   cluster                           = aws_ecs_cluster.main.id
   task_definition                   = aws_ecs_task_definition.backend.arn
-  desired_count                     = 1 # TODO: Ubah desired_count sesuai spesifikasi High Availability
+  desired_count                     = 2 # TODO: Ubah desired_count sesuai spesifikasi High Availability
   launch_type                       = "FARGATE"
   force_new_deployment              = true
   health_check_grace_period_seconds = 60

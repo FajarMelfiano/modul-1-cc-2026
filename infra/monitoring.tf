@@ -28,12 +28,35 @@ resource "aws_cloudwatch_log_group" "backend" {
 #     target_value = 70, scale_in_cooldown = 300, scale_out_cooldown = 300,
 #     referensi resource_id, scalable_dimension, dan service_namespace dari aws_appautoscaling_target.backend)
 
+
+resource "aws_appautoscaling_target" "backend" {
+  max_capacity = 4
+  min_capacity = 2
+  service_namespace = "ecs"
+  scalable_dimension = "ecs:service:DesiredCount"
+  resource_id = "service/${aws_ecs_cluster.main.name}/${aws_ecs_service.backend.name}"
+}
+
 # TODO: Tambahkan resource "aws_cloudwatch_metric_alarm" "alb_5xx":
 # - alarm_name          = "${var.project_prefix}-alb-5xx-alarm"
 # - namespace           = "AWS/ApplicationELB"
 # - metric_name         = "HTTPCode_Target_5XX_Count"
-# - statistic           = "Sum", period = 300, evaluation_periods = 1
+# - statistic           = "Sum", period = 300evaluation_periods = 1
 # - comparison_operator = "GreaterThanOrEqualToThreshold", threshold = 5
 # - treat_missing_data  = "notBreaching"
 # - dimensions          = { LoadBalancer = aws_lb.main.arn_suffix }
 # - tags                = { Name = "${var.project_prefix}-alb-5xx-alarm" }
+
+resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
+  alarm_name          = "${var.project_prefix}-alb-5xx-alarm"
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "HTTPCode_Target_5XX_Count"
+  statistic           = "Sum"
+  period = 300
+  evaluation_periods = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  threshold = 5
+  treat_missing_data  = "notBreaching"
+  dimensions          = { LoadBalancer = aws_lb.main.arn_suffix }
+  tags                = { Name = "${var.project_prefix}-alb-5xx-alarm" }
+}
