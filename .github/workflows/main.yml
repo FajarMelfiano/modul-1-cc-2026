@@ -61,9 +61,9 @@ jobs:
         working-directory: infra
         run: |
           terraform init -reconfigure -input=false \
-            -backend-config="bucket=<TODO: panggil secret TF_STATE_BUCKET dari GitHub>" \
+            -backend-config="bucket=${{secrets.TF_STATE_BUCKET}}" \
             -backend-config="key=jalanhalus/terraform.tfstate" \
-            -backend-config="region=<TODO: panggil secret AWS_REGION dari GitHub>" \
+            -backend-config="region=${{secrets.AWS_REGION}}" \
             -backend-config="encrypt=true"
           terraform apply -auto-approve -input=false \
             -target=aws_ecr_repository.frontend \
