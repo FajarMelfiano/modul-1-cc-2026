@@ -6,7 +6,7 @@ on:
     on-branch: "main"
 
 env:
-  AWS_REGION: "${{ secrets.env.AWS_REGION}}"
+  AWS_REGION: "${{ secrets.AWS_REGION}}"
   IMAGE_TAG: "375876540495.dkr.ecr.us-east-1.amazonaws.com"
 
 jobs:
@@ -47,10 +47,10 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: "${{ secrets.env.AWS_ACCESS_KEY_ID}}"
-          aws-secret-access-key: "${{secrets.env.AWS_SECRET_ACCESS_KEY}}"
-          aws-session-token: "${{secrets.env.AWS_SESSION_TOKEN}}"
-          aws-region: "${{secrets.env.AWS_REGION}}"
+          aws-access-key-id: "${{ secrets.AWS_ACCESS_KEY_ID}}"
+          aws-secret-access-key: "${{secrets.AWS_SECRET_ACCESS_KEY}}"
+          aws-session-token: "${{secrets.AWS_SESSION_TOKEN}}"
+          aws-region: "${{secrets.AWS_REGION}}"
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -68,9 +68,9 @@ jobs:
           terraform apply -auto-approve -input=false \
             -target=aws_ecr_repository.frontend \
             -target=aws_ecr_repository.backend \
-            -var="aws_region=${{secrets.env.AWS_REGION}}" \
-            -var="student_name=${{secrets.env.STUDENT_NAME}}" \
-            -var="db_password=${{secrets.env.DB_PASSWORD}}"
+            -var="aws_region=${{secrets.AWS_REGION}}" \
+            -var="student_name=${{secrets.STUDENT_NAME}}" \
+            -var="db_password=${{secrets.DB_PASSWORD}}"
 
       - name: Login to Amazon ECR
         id: login-ecr
@@ -105,8 +105,8 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: "${{secrets.env.AWS_ACCESS_KEY_ID}}"
-          aws-secret-access-key: "${{secrets.env.AWS_SECRET_ACCESS_KEY}}"
+          aws-access-key-id: "${{secrets.AWS_ACCESS_KEY_ID}}"
+          aws-secret-access-key: "${{secrets.AWS_SECRET_ACCESS_KEY}}"
           aws-session-token: "${{secrets.AWS_SESSION_TOKEN}}"
           aws-region: "${{secrets.AWS_REGION}}"
 
@@ -119,9 +119,9 @@ jobs:
       - name: Ensure S3 photos bucket exists
         run: |
           ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-          PHOTOS_BUCKET="jalanhalus-photos-${{secrets.env.STUDENT_NAME}}-${ACCOUNT_ID}"
+          PHOTOS_BUCKET="jalanhalus-photos-${{secrets.STUDENT_NAME}}-${ACCOUNT_ID}"
           aws s3api head-bucket --bucket "$PHOTOS_BUCKET" 2>/dev/null || \
-            aws s3api create-bucket --bucket "$PHOTOS_BUCKET" --region "${{secrets.env.AWS_REGION}}"
+            aws s3api create-bucket --bucket "$PHOTOS_BUCKET" --region "${{secrets.AWS_REGION}}"
 
       - name: Terraform Init and Apply
         working-directory: infra
@@ -129,12 +129,12 @@ jobs:
           terraform init -reconfigure -input=false \
             -backend-config="bucket=" \
             -backend-config="key=jalanhalus/terraform.tfstate" \
-            -backend-config="region=${{secrets.env.AWS_REGION}}" \
+            -backend-config="region=${{secrets.AWS_REGION}}" \
             -backend-config="encrypt=true"
           terraform apply -auto-approve -input=false \
-            -var="aws_region=${{secrets.env.AWS_REGION}}" \
-            -var="student_name=${{secrets.env.STUDENT_NAME}}" \
-            -var="db_password=${{secrets.env.DB_PASSWORD}}" \
+            -var="aws_region=${{secrets.AWS_REGION}}" \
+            -var="student_name=${{secrets.STUDENT_NAME}}" \
+            -var="db_password=${{secrets.DB_PASSWORD}}" \
             -var="frontend_image_tag=$IMAGE_TAG" \
             -var="backend_image_tag=$IMAGE_TAG"
 
@@ -146,10 +146,10 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: "${{secrets.env.AWS_ACCESS_KEY_ID}}"
-          aws-secret-access-key: "${{secrets.env.AWS_SECRET_ACCESS_KEY}}"
-          aws-session-token: "${{secrets.env.AWS_SESSION_TOKEN}}"
-          aws-region: "${{secrets.env.AWS_REGION}}"
+          aws-access-key-id: "${{secrets.AWS_ACCESS_KEY_ID}}"
+          aws-secret-access-key: "${{secrets.AWS_SECRET_ACCESS_KEY}}"
+          aws-session-token: "${{secrets.AWS_SESSION_TOKEN}}"
+          aws-region: "${{secrets.AWS_REGION}}"
 
       - name: Wait for ECS services to stabilize
         run: |
