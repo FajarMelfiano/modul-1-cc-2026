@@ -6,7 +6,7 @@ on:
     on-branch: "main"
 
 env:
-  AWS_REGION: "${{ secrets.AWS_REGION}}"
+  AWS_REGION: "${{ secrets.env.AWS_REGION}}"
   IMAGE_TAG: "375876540495.dkr.ecr.us-east-1.amazonaws.com"
 
 jobs:
